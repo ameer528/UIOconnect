@@ -1,187 +1,285 @@
-import React, { useState } from "react";
+
+import { useMemo, useState } from "react";
 import {
+  ArrowRight,
   ArrowUpRight,
+  Menu,
+  X,
+  Search,
   Smartphone,
+  Tablet,
   Laptop,
-  Wrench,
   Headphones,
+  Watch,
+  Cable,
+  Gamepad2,
   ShieldCheck,
-  Zap,
-  MessageCircle,
-  Instagram,
+  BadgeCheck,
+  Truck,
   MapPin,
   Phone,
-  CheckCircle2,
+  Instagram,
+  MessageCircle,
   ChevronDown,
-  MonitorSmartphone,
-  Cpu,
-  Cable,
-  Menu
+  CheckCircle2,
+  Monitor,
+  ShoppingBag,
+  Wrench,
+  Zap,
+  Star,
+  PackageCheck,
 } from "lucide-react";
 
-const phone = "2348098630784";
-const whatsapp = `https://wa.me/${phone}?text=${encodeURIComponent(
-  "Hello UIOconnect, I'd like to make an enquiry."
-)}`;
-const instagram = "https://instagram.com/uioconnect_stores";
+const WHATSAPP = "2348098630784";
+const INSTAGRAM = "https://instagram.com/uioconnect_stores";
+
+const whatsappLink = (message) =>
+  `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
+
+const categories = [
+  "All Products",
+  "Phones",
+  "iPads & Tablets",
+  "MacBooks",
+  "Laptops",
+  "Audio & Wearables",
+  "Accessories",
+  "Gaming",
+];
+
+const products = [
+  // PHONES
+  { name: "iPhone 16 Pro Max", category: "Phones", icon: Smartphone },
+  { name: "iPhone 16 Pro", category: "Phones", icon: Smartphone },
+  { name: "iPhone 16 Plus", category: "Phones", icon: Smartphone },
+  { name: "iPhone 16", category: "Phones", icon: Smartphone },
+  { name: "iPhone 15 Pro Max", category: "Phones", icon: Smartphone },
+  { name: "iPhone 15 Pro", category: "Phones", icon: Smartphone },
+  { name: "iPhone 15 Plus", category: "Phones", icon: Smartphone },
+  { name: "iPhone 15", category: "Phones", icon: Smartphone },
+  { name: "iPhone 14 Pro Max", category: "Phones", icon: Smartphone },
+  { name: "iPhone 14 Pro", category: "Phones", icon: Smartphone },
+  { name: "Samsung Galaxy S25 Ultra", category: "Phones", icon: Smartphone },
+  { name: "Samsung Galaxy S24 Ultra", category: "Phones", icon: Smartphone },
+  { name: "Samsung Galaxy A Series", category: "Phones", icon: Smartphone },
+  { name: "Samsung Galaxy Z Fold", category: "Phones", icon: Smartphone },
+  { name: "Redmi Note Series", category: "Phones", icon: Smartphone },
+
+  // IPADS AND TABLETS
+  { name: "iPad Pro 13-inch", category: "iPads & Tablets", icon: Tablet },
+  { name: "iPad Pro 11-inch", category: "iPads & Tablets", icon: Tablet },
+  { name: "iPad Air 13-inch", category: "iPads & Tablets", icon: Tablet },
+  { name: "iPad Air 11-inch", category: "iPads & Tablets", icon: Tablet },
+  { name: "iPad 10th Generation", category: "iPads & Tablets", icon: Tablet },
+  { name: "iPad Mini", category: "iPads & Tablets", icon: Tablet },
+  { name: "Samsung Galaxy Tab S Series", category: "iPads & Tablets", icon: Tablet },
+  { name: "Samsung Galaxy Tab A Series", category: "iPads & Tablets", icon: Tablet },
+
+  // MACBOOKS
+  { name: "MacBook Pro 16-inch", category: "MacBooks", icon: Laptop },
+  { name: "MacBook Pro 14-inch", category: "MacBooks", icon: Laptop },
+  { name: "MacBook Air 15-inch", category: "MacBooks", icon: Laptop },
+  { name: "MacBook Air 13-inch", category: "MacBooks", icon: Laptop },
+  { name: "MacBook Pro M3 Series", category: "MacBooks", icon: Laptop },
+  { name: "MacBook Air M2 Series", category: "MacBooks", icon: Laptop },
+
+  // LAPTOPS
+  { name: "HP EliteBook Series", category: "Laptops", icon: Laptop },
+  { name: "HP ProBook Series", category: "Laptops", icon: Laptop },
+  { name: "HP Pavilion Series", category: "Laptops", icon: Laptop },
+  { name: "Dell XPS Series", category: "Laptops", icon: Laptop },
+  { name: "Dell Latitude Series", category: "Laptops", icon: Laptop },
+  { name: "Lenovo ThinkPad Series", category: "Laptops", icon: Laptop },
+  { name: "Lenovo IdeaPad Series", category: "Laptops", icon: Laptop },
+  { name: "ASUS VivoBook Series", category: "Laptops", icon: Laptop },
+
+  // AUDIO AND WEARABLES
+  { name: "Apple AirPods Pro", category: "Audio & Wearables", icon: Headphones },
+  { name: "Apple AirPods", category: "Audio & Wearables", icon: Headphones },
+  { name: "Apple Watch Series", category: "Audio & Wearables", icon: Watch },
+  { name: "Apple Watch Ultra", category: "Audio & Wearables", icon: Watch },
+  { name: "Samsung Galaxy Watch", category: "Audio & Wearables", icon: Watch },
+  { name: "Sony Wireless Headphones", category: "Audio & Wearables", icon: Headphones },
+  { name: "JBL Bluetooth Speakers", category: "Audio & Wearables", icon: Headphones },
+
+  // ACCESSORIES
+  { name: "USB-C Fast Chargers", category: "Accessories", icon: Cable },
+  { name: "Apple MagSafe Chargers", category: "Accessories", icon: Cable },
+  { name: "Power Banks", category: "Accessories", icon: Cable },
+  { name: "Wireless Mouse", category: "Accessories", icon: Cable },
+  { name: "Laptop Bags & Sleeves", category: "Accessories", icon: Laptop },
+  { name: "USB-C Hubs & Adapters", category: "Accessories", icon: Cable },
+  { name: "Phone Cases & Screen Protectors", category: "Accessories", icon: Smartphone },
+  { name: "Laptop Chargers", category: "Accessories", icon: Cable },
+  { name: "Bluetooth Keyboards", category: "Accessories", icon: Cable },
+
+  // GAMING
+  { name: "PlayStation 5", category: "Gaming", icon: Gamepad2 },
+  { name: "Xbox Series X", category: "Gaming", icon: Gamepad2 },
+  { name: "Nintendo Switch", category: "Gaming", icon: Gamepad2 },
+  { name: "PlayStation Controllers", category: "Gaming", icon: Gamepad2 },
+];
 
 const services = [
   {
     icon: Smartphone,
-    title: "Phone Sales & Support",
+    title: "Smartphones",
     description:
-      "Explore smartphones and get guidance to find the right device for your needs."
+      "Explore smartphones from leading brands, including Apple, Samsung and other popular manufacturers.",
   },
   {
     icon: Laptop,
-    title: "Laptop Sales & Support",
+    title: "Laptops & MacBooks",
     description:
-      "Find laptops for business, school and everyday use, with helpful technical support."
+      "Find laptops and MacBooks for business, education, creativity and everyday productivity.",
+  },
+  {
+    icon: Tablet,
+    title: "iPads & Tablets",
+    description:
+      "Discover tablets for work, entertainment, learning and staying connected.",
+  },
+  {
+    icon: Headphones,
+    title: "Accessories",
+    description:
+      "Get essential accessories, chargers, audio devices, cables and everyday tech additions.",
   },
   {
     icon: Wrench,
-    title: "Device Repairs",
+    title: "Tech Support",
     description:
-      "Get professional assistance with device faults, damaged components and repairs."
+      "Contact our team for enquiries and assistance relating to your technology needs.",
   },
   {
-    icon: MonitorSmartphone,
-    title: "Software Solutions",
+    icon: Gamepad2,
+    title: "Gaming Devices",
     description:
-      "Software installation, troubleshooting, device setup and performance support."
+      "Explore gaming consoles and accessories for your entertainment setup.",
   },
-  {
-    icon: Headphones,
-    title: "Gadgets & Accessories",
-    description:
-      "Discover useful accessories and gadgets to improve your everyday tech experience."
-  },
-  {
-    icon: Cpu,
-    title: "General Tech Support",
-    description:
-      "Get assistance choosing, setting up and maintaining the technology you rely on."
-  }
 ];
 
-const products = [
+const reasons = [
   {
-    icon: Smartphone,
-    title: "Smartphones",
-    description: "Mobile devices for everyday life"
+    icon: BadgeCheck,
+    title: "Quality-focused selection",
+    description:
+      "We help customers explore technology products suited to their needs.",
   },
   {
-    icon: Laptop,
-    title: "Laptops",
-    description: "Computing for work and productivity"
+    icon: ShieldCheck,
+    title: "Customer-first service",
+    description:
+      "Get assistance and product information before making your decision.",
   },
   {
-    icon: Headphones,
-    title: "Audio & Wearables",
-    description: "Headphones, earbuds and smart devices"
+    icon: MessageCircle,
+    title: "Easy enquiries",
+    description:
+      "Reach us directly through WhatsApp or Instagram for quick enquiries.",
   },
   {
-    icon: Cable,
-    title: "Accessories",
-    description: "Chargers, cables, cases and more"
-  }
+    icon: PackageCheck,
+    title: "Wide product range",
+    description:
+      "Explore phones, computers, tablets, accessories and more in one place.",
+  },
 ];
 
-const benefits = [
+const faqs = [
   {
-    title: "Practical Guidance",
-    description:
-      "Get help understanding your options before making a purchase."
-  },
-  {
-    title: "Multiple Tech Solutions",
-    description:
-      "Explore devices, accessories, repairs and technical support in one place."
-  },
-  {
-    title: "Easy Communication",
-    description:
-      "Reach our team directly through WhatsApp and Instagram."
-  },
-  {
-    title: "Convenient Location",
-    description:
-      "Visit our store in Soluyi, Gbagada, Lagos."
-  }
-];
-
-const questions = [
-  {
-    question: "What services does UIOconnect offer?",
+    question: "What products do you sell?",
     answer:
-      "We offer phone and laptop sales, device repairs, software troubleshooting, gadgets, accessories and general technology support."
+      "We offer a range of technology products, including smartphones, iPads, tablets, MacBooks, laptops, audio devices, accessories and gaming products. Contact us to confirm availability.",
   },
   {
-    question: "How do I request a device repair?",
+    question: "How can I check the price of a product?",
     answer:
-      "Send us a WhatsApp message describing your device and the problem. Our team will guide you through the next steps."
+      "Send us a WhatsApp enquiry with the product name. Our team can provide current pricing and availability.",
   },
   {
-    question: "Can I check product availability before visiting?",
+    question: "Can I order through WhatsApp?",
     answer:
-      "Absolutely. Send us a message on WhatsApp or Instagram with the product you are looking for."
+      "Yes. You can enquire about products and discuss your order directly with our team on WhatsApp.",
   },
   {
     question: "Where is UIOconnect located?",
     answer:
-      "We are located at 41 Ayodele Okeowo Street, Soluyi, Gbagada, Lagos."
+      "We are located at 41 Ayodele Okeowo Street, Soluyi, Gbagada, Lagos.",
   },
   {
-    question: "How can I contact your team?",
+    question: "Do you sell accessories?",
     answer:
-      "You can reach us through WhatsApp, Instagram or our business phone number."
-  }
+      "Yes. Our product range includes chargers, power banks, cases, screen protectors, audio products and other accessories.",
+  },
 ];
 
+function SectionHeading({ eyebrow, title, description, light = false }) {
+  return (
+    <div className={`section-heading ${light ? "heading-light" : ""}`}>
+      <span className="eyebrow">{eyebrow}</span>
+      <h2>{title}</h2>
+      {description && <p>{description}</p>}
+    </div>
+  );
+}
+
 function App() {
-  const [activeFaq, setActiveFaq] = useState(0);
+  const [activeCategory, setActiveCategory] = useState("All Products");
+  const [searchTerm, setSearchTerm] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
+
+  const filteredProducts = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+
+    return products.filter((product) => {
+      const matchesCategory =
+        activeCategory === "All Products" ||
+        product.category === activeCategory;
+
+      const matchesSearch = product.name.toLowerCase().includes(term);
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [activeCategory, searchTerm]);
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <>
-      <div className="announcement">
-        <span className="live-dot"></span>
-        YOUR LOCAL DESTINATION FOR SMARTER TECH
-        <span>·</span>
-        GBAGADA, LAGOS
-      </div>
-
-      <header className="navbar">
-        <div className="container nav-content">
-          <a href="#home" className="logo">
-            <span className="logo-icon">U</span>
+      <header className="site-header">
+        <div className="container nav-wrap">
+          <a href="#home" className="brand" onClick={closeMenu}>
+            <span className="brand-mark">U</span>
             <span>
-              UIO<span className="blue">connect</span>
+              <strong>UIOconnect</strong>
               <small>TECH SOLUTIONS</small>
             </span>
           </a>
 
           <button
-            className="menu-button"
+            className="mobile-menu-button"
+            aria-label="Toggle navigation"
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
           >
-            <Menu size={24} />
+            {menuOpen ? <X size={23} /> : <Menu size={23} />}
           </button>
 
-          <nav className={menuOpen ? "nav-links show" : "nav-links"}>
-            <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
-            <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
-            <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
-            <a href="#products" onClick={() => setMenuOpen(false)}>Products</a>
-            <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+          <nav className={menuOpen ? "nav-links nav-open" : "nav-links"}>
+            <a href="#home" onClick={closeMenu}>Home</a>
+            <a href="#about" onClick={closeMenu}>About</a>
+            <a href="#services" onClick={closeMenu}>Services</a>
+            <a href="#marketplace" onClick={closeMenu}>Marketplace</a>
+            <a href="#why-us" onClick={closeMenu}>Why Us</a>
+            <a href="#contact" onClick={closeMenu}>Contact</a>
             <a
-              href={whatsapp}
+              className="nav-cta"
+              href={whatsappLink("Hello UIOconnect, I would like to make an enquiry.")}
               target="_blank"
               rel="noreferrer"
-              className="nav-button"
             >
-              Talk to us <ArrowUpRight size={16} />
+              Contact Us <ArrowUpRight size={16} />
             </a>
           </nav>
         </div>
@@ -190,183 +288,172 @@ function App() {
       <main>
         {/* HERO */}
         <section className="hero" id="home">
-          <div className="container hero-grid">
-            <div className="hero-content">
-              <div className="eyebrow">
-                <span></span> TECHNOLOGY, MADE SIMPLE
-              </div>
+          <div className="hero-glow hero-glow-one" />
+          <div className="hero-glow hero-glow-two" />
+
+          <div className="container hero-layout">
+            <div className="hero-copy">
+              <span className="hero-tag">
+                <span className="live-dot" />
+                YOUR TECHNOLOGY, CONNECTED
+              </span>
 
               <h1>
-                Your tech.
-                <br />
-                <span>Connected.</span>
-                <br />
-                Sorted.
+                Technology for
+                <span> the way you live.</span>
               </h1>
 
-              <p className="hero-description">
-                From the device you've been looking for to the repair
-                you've been putting off, get practical tech solutions
-                in one place.
+              <p>
+                Discover smartphones, laptops, MacBooks, tablets and
+                everyday tech essentials at UIOconnect Tech Solutions.
               </p>
 
-              <div className="hero-buttons">
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="button primary-button"
-                >
-                  <MessageCircle size={18} />
-                  Chat on WhatsApp
-                  <ArrowUpRight size={17} />
+              <div className="hero-actions">
+                <a href="#marketplace" className="button button-primary">
+                  Explore Marketplace <ArrowRight size={18} />
                 </a>
-
-                <a href="#services" className="button outline-button">
-                  Explore services
-                  <ArrowUpRight size={17} />
+                <a href="#about" className="button button-outline">
+                  Discover UIOconnect
                 </a>
               </div>
 
               <div className="hero-trust">
-                <ShieldCheck size={25} />
-                <div>
-                  <strong>Here to help with your tech</strong>
-                  <small>Visit our store in Gbagada, Lagos</small>
+                <div className="trust-item">
+                  <ShieldCheck size={19} />
+                  <span>Customer-focused service</span>
+                </div>
+                <div className="trust-item">
+                  <MessageCircle size={19} />
+                  <span>Direct enquiries</span>
                 </div>
               </div>
             </div>
 
             <div className="hero-visual">
-              <div className="visual-glow"></div>
-              <div className="orbit orbit-one"></div>
-              <div className="orbit orbit-two"></div>
+              <div className="hero-orbit orbit-one" />
+              <div className="hero-orbit orbit-two" />
 
-              <div className="phone-device">
-                <div className="phone-speaker"></div>
-                <div className="phone-screen">
-                  <div className="screen-logo">
-                    UIO<span>connect</span>
-                  </div>
-                  <div className="screen-icon">
-                    <Zap size={42} />
-                  </div>
-                  <h3>
-                    TECH THAT
-                    <br />
-                    MOVES WITH YOU
-                  </h3>
-                  <div className="screen-lines">
-                    <span></span><span></span><span></span>
-                  </div>
-                </div>
+              <div className="hero-device device-phone">
+                <Smartphone size={75} strokeWidth={1.15} />
+                <span>SMARTPHONES</span>
               </div>
 
-              <div className="floating-card floating-top">
-                <Wrench size={22} />
-                <div>
-                  <strong>Device care</strong>
-                  <small>Support & repairs</small>
-                </div>
+              <div className="hero-device device-laptop">
+                <Laptop size={100} strokeWidth={1.1} />
+                <span>COMPUTERS</span>
               </div>
 
-              <div className="floating-card floating-bottom">
-                <ShieldCheck size={22} />
-                <div>
-                  <strong>Tech made easier</strong>
-                  <small>One place. More solutions.</small>
-                </div>
+              <div className="hero-device device-tablet">
+                <Tablet size={65} strokeWidth={1.15} />
+                <span>TABLETS</span>
+              </div>
+
+              <div className="hero-floating floating-one">
+                <Zap size={17} />
+                <span>Explore tech</span>
+              </div>
+
+              <div className="hero-floating floating-two">
+                <ShoppingBag size={17} />
+                <span>50+ product options</span>
+              </div>
+
+              <div className="hero-center-label">
+                <span>UIO</span>
+                <small>CONNECT</small>
               </div>
             </div>
           </div>
 
-          <div className="container hero-footer">
-            <span>SMARTER TECH STARTS HERE</span>
-            <span className="footer-line"></span>
-            <span>SCROLL TO EXPLORE ↓</span>
+          <div className="container hero-bottom">
+            <span>SMARTPHONES</span>
+            <span>COMPUTERS</span>
+            <span>TABLETS</span>
+            <span>ACCESSORIES</span>
+            <span>GAMING</span>
           </div>
         </section>
 
         {/* ABOUT */}
-        <section className="about section" id="about">
-          <div className="container about-grid">
-            <div>
-              <div className="eyebrow dark-eyebrow">
-                <span></span> GET TO KNOW US
+        <section className="section about-section" id="about">
+          <div className="container about-layout">
+            <div className="about-visual">
+              <div className="about-panel">
+                <div className="about-panel-top">
+                  <span className="about-logo">U</span>
+                  <span>UIOCONNECT TECH SOLUTIONS</span>
+                </div>
+
+                <div className="about-main-icon">
+                  <Monitor size={90} strokeWidth={1.1} />
+                </div>
+
+                <div className="about-panel-bottom">
+                  <div>
+                    <strong>Technology</strong>
+                    <span>Made accessible</span>
+                  </div>
+                  <ArrowUpRight size={25} />
+                </div>
               </div>
-              <h2>
-                Technology should
-                <br />
-                work <em>for you.</em>
-              </h2>
+
+              <div className="about-side-note">
+                <CheckCircle2 size={18} />
+                Your tech destination
+              </div>
             </div>
 
-            <div className="about-text">
-              <h3>
-                UIOconnect Tech Solutions helps people and businesses
-                get more from the technology they use every day.
-              </h3>
+            <div className="about-content">
+              <SectionHeading
+                eyebrow="ABOUT UIOCONNECT"
+                title="More than a tech store. Your connection to better technology."
+                description="UIOconnect Tech Solutions is a technology retail business helping customers explore and access devices and accessories for their everyday needs."
+              />
 
-              <p>
-                Whether you're looking for a new device, need help
-                fixing a problem or want the right accessories, we
-                make it easier to find the support and solutions you need.
+              <p className="body-copy">
+                From smartphones and tablets to laptops, MacBooks, audio
+                devices and accessories, we bring different technology
+                categories together in one place.
               </p>
 
-              <a href={whatsapp} className="text-link">
-                Let's talk about what you need
-                <ArrowUpRight size={18} />
+              <p className="body-copy">
+                Our goal is to make discovering the right technology
+                straightforward, with a team available to assist with
+                enquiries and product information.
+              </p>
+
+              <a href="#marketplace" className="text-link">
+                Explore our products <ArrowRight size={17} />
               </a>
             </div>
           </div>
         </section>
 
         {/* SERVICES */}
-        <section className="services section" id="services">
+        <section className="section services-section" id="services">
           <div className="container">
-            <div className="section-heading">
-              <div>
-                <div className="eyebrow">
-                  <span></span> WHAT WE DO
-                </div>
-                <h2>
-                  Solutions for your
-                  <br />
-                  <em>everyday tech.</em>
-                </h2>
-              </div>
+            <SectionHeading
+              eyebrow="WHAT WE OFFER"
+              title="Technology for every need."
+              description="Explore the product categories and technology solutions available through UIOconnect."
+            />
 
-              <p>
-                From finding the right device to getting your current
-                one back on track, we're here to help.
-              </p>
-            </div>
-
-            <div className="service-grid">
+            <div className="services-grid">
               {services.map((service, index) => {
                 const Icon = service.icon;
 
                 return (
                   <article className="service-card" key={service.title}>
-                    <div className="service-top">
-                      <span className="service-icon">
-                        <Icon size={23} />
-                      </span>
-                      <span className="service-number">
-                        0{index + 1}
-                      </span>
+                    <div className="service-number">
+                      {String(index + 1).padStart(2, "0")}
                     </div>
-
+                    <div className="service-icon">
+                      <Icon size={27} strokeWidth={1.7} />
+                    </div>
                     <h3>{service.title}</h3>
                     <p>{service.description}</p>
-
-                    <a
-                      href={whatsapp}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`Enquire about ${service.title}`}
-                    >
-                      <ArrowUpRight size={20} />
+                    <a href="#marketplace" aria-label={`Explore ${service.title}`}>
+                      Explore category <ArrowUpRight size={16} />
                     </a>
                   </article>
                 );
@@ -375,161 +462,223 @@ function App() {
           </div>
         </section>
 
-        {/* PRODUCTS */}
-        <section className="products section" id="products">
+        {/* MARKETPLACE */}
+        <section className="section marketplace-section" id="marketplace">
           <div className="container">
-            <div className="products-heading">
+            <div className="marketplace-top">
               <div>
-                <div className="eyebrow dark-eyebrow">
-                  <span></span> FIND YOUR NEXT FAVOURITE
-                </div>
-                <h2>
-                  Good tech.
-                  <br />
-                  <em>Good choices.</em>
-                </h2>
-              </div>
-
-              <div className="products-intro">
+                <span className="eyebrow">THE UIOCONNECT MARKETPLACE</span>
+                <h2>Find your next device.</h2>
                 <p>
-                  Looking for a device or accessory? Tell us what
-                  you have in mind and we'll help you check availability.
+                  Browse our product catalogue and contact us directly
+                  to enquire about pricing and availability.
                 </p>
+              </div>
 
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="button dark-button"
-                >
-                  Ask about products <ArrowUpRight size={17} />
-                </a>
+              <div className="product-count">
+                <ShoppingBag size={20} />
+                <div>
+                  <strong>{products.length}+</strong>
+                  <span>Product options</span>
+                </div>
               </div>
             </div>
 
-            <div className="product-grid">
-              {products.map((product, index) => {
-                const Icon = product.icon;
-
-                return (
-                  <a
-                    href={whatsapp}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="product-card"
-                    key={product.title}
+            <div className="market-tools">
+              <div className="market-search">
+                <Search size={19} />
+                <input
+                  type="search"
+                  placeholder="Search phones, laptops, iPads..."
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  aria-label="Search products"
+                />
+                {searchTerm && (
+                  <button
+                    className="clear-search"
+                    onClick={() => setSearchTerm("")}
+                    aria-label="Clear search"
                   >
-                    <div className={`product-image product-${index + 1}`}>
-                      <Icon size={65} strokeWidth={1.2} />
-                      <span>0{index + 1}</span>
-                    </div>
+                    <X size={17} />
+                  </button>
+                )}
+              </div>
 
-                    <div className="product-info">
-                      <div>
-                        <h3>{product.title}</h3>
-                        <p>{product.description}</p>
-                      </div>
-                      <ArrowUpRight size={20} />
-                    </div>
-                  </a>
-                );
-              })}
+              <div className="market-results">
+                Showing <strong>{filteredProducts.length}</strong> products
+              </div>
             </div>
 
-            <p className="availability">
-              Product range and availability may vary. Contact us
-              to confirm current stock.
-            </p>
+            <div className="category-list">
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  className={
+                    activeCategory === category
+                      ? "category-button active"
+                      : "category-button"
+                  }
+                  onClick={() => setActiveCategory(category)}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+
+            {filteredProducts.length > 0 ? (
+              <div className="market-grid">
+                {filteredProducts.map((product) => {
+                  const Icon = product.icon;
+
+                  return (
+                    <article className="market-card" key={product.name}>
+                      <div className="market-product-image">
+                        <span className="product-category">
+                          {product.category}
+                        </span>
+                        <div className="product-icon">
+                          <Icon size={65} strokeWidth={1.15} />
+                        </div>
+                        <span className="product-image-caption">
+                          UIOCONNECT TECH
+                        </span>
+                      </div>
+
+                      <div className="market-product-details">
+                        <span className="product-availability">
+                          <span className="availability-dot" />
+                          Enquire for availability
+                        </span>
+
+                        <h3>{product.name}</h3>
+
+                        <a
+                          className="product-enquire"
+                          href={whatsappLink(
+                            `Hello UIOconnect, I am interested in ${product.name}. Please share the current price and availability.`
+                          )}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Enquire on WhatsApp <ArrowUpRight size={16} />
+                        </a>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="market-empty">
+                <Search size={35} />
+                <h3>No products found</h3>
+                <p>Try another search or select a different category.</p>
+                <button
+                  className="button button-primary"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setActiveCategory("All Products");
+                  }}
+                >
+                  Show all products
+                </button>
+              </div>
+            )}
+
+            <div className="marketplace-note">
+              <ShieldCheck size={19} />
+              <p>
+                Product models are displayed as catalogue options. Please
+                contact us to confirm current stock, specifications and prices.
+              </p>
+            </div>
           </div>
         </section>
 
         {/* WHY CHOOSE US */}
-        <section className="why section">
-          <div className="container why-grid">
-            <div>
-              <div className="eyebrow">
-                <span></span> THE UIOCONNECT DIFFERENCE
-              </div>
+        <section className="section why-section" id="why-us">
+          <div className="container">
+            <SectionHeading
+              eyebrow="THE UIOCONNECT DIFFERENCE"
+              title="A better way to explore technology."
+              description="We want your experience of finding technology to be clear, convenient and customer-focused."
+              light
+            />
 
-              <h2>
-                More than
-                <br />
-                just <em>gadgets.</em>
-              </h2>
+            <div className="why-grid">
+              {reasons.map((reason) => {
+                const Icon = reason.icon;
 
-              <p className="why-description">
-                A good tech experience is about more than what you buy.
-                It's about getting the right guidance and support along
-                the way.
-              </p>
-
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noreferrer"
-                className="button primary-button"
-              >
-                Experience the difference
-                <ArrowUpRight size={17} />
-              </a>
+                return (
+                  <article className="why-card" key={reason.title}>
+                    <div className="why-icon">
+                      <Icon size={27} />
+                    </div>
+                    <h3>{reason.title}</h3>
+                    <p>{reason.description}</p>
+                  </article>
+                );
+              })}
             </div>
 
-            <div className="benefit-list">
-              {benefits.map((benefit, index) => (
-                <div className="benefit" key={benefit.title}>
-                  <span>0{index + 1}</span>
-                  <div>
-                    <h3>{benefit.title}</h3>
-                    <p>{benefit.description}</p>
-                  </div>
-                  <CheckCircle2 size={20} />
-                </div>
-              ))}
+            <div className="why-cta">
+              <div>
+                <span>LOOKING FOR SOMETHING?</span>
+                <h3>Let's help you find the right tech.</h3>
+              </div>
+              <a
+                href={whatsappLink("Hello UIOconnect, I need help finding a product.")}
+                className="button button-primary"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Talk to our team <ArrowUpRight size={18} />
+              </a>
             </div>
           </div>
         </section>
 
         {/* FAQ */}
-        <section className="faq section">
-          <div className="container faq-grid">
-            <div>
-              <div className="eyebrow dark-eyebrow">
-                <span></span> GOOD TO KNOW
-              </div>
-
-              <h2>
-                Questions?
-                <br />
-                <em>We've got you.</em>
-              </h2>
-
+        <section className="section faq-section" id="faq">
+          <div className="container faq-layout">
+            <div className="faq-intro">
+              <span className="eyebrow">NEED TO KNOW</span>
+              <h2>Frequently asked questions.</h2>
               <p>
-                Can't find what you're looking for? Send us a message
-                and we'll help you out.
+                Find quick answers to common questions about our products
+                and how to reach us.
               </p>
-
-              <a href={whatsapp} className="text-link">
-                Ask us on WhatsApp <ArrowUpRight size={18} />
+              <a
+                href={whatsappLink("Hello UIOconnect, I have a question.")}
+                className="text-link"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Ask us directly <ArrowUpRight size={17} />
               </a>
             </div>
 
             <div className="faq-list">
-              {questions.map((item, index) => (
-                <div className="faq-item" key={item.question}>
+              {faqs.map((faq, index) => (
+                <div
+                  className={`faq-item ${openFaq === index ? "faq-active" : ""}`}
+                  key={faq.question}
+                >
                   <button
+                    className="faq-question"
                     onClick={() =>
-                      setActiveFaq(activeFaq === index ? -1 : index)
+                      setOpenFaq(openFaq === index ? -1 : index)
                     }
+                    aria-expanded={openFaq === index}
                   >
-                    {item.question}
-                    <ChevronDown
-                      size={19}
-                      className={activeFaq === index ? "rotated" : ""}
-                    />
+                    <span>{faq.question}</span>
+                    <ChevronDown size={20} />
                   </button>
 
-                  {activeFaq === index && (
-                    <p>{item.answer}</p>
+                  {openFaq === index && (
+                    <div className="faq-answer">
+                      <p>{faq.answer}</p>
+                    </div>
                   )}
                 </div>
               ))}
@@ -538,143 +687,136 @@ function App() {
         </section>
 
         {/* CONTACT */}
-        <section className="contact section" id="contact">
+        <section className="section contact-section" id="contact">
           <div className="container">
-            <div className="contact-banner">
+            <div className="contact-panel">
               <div className="contact-copy">
-                <div className="eyebrow">
-                  <span></span> LET'S GET YOU CONNECTED
-                </div>
-
-                <h2>
-                  What can we
-                  <br />
-                  <em>help you with?</em>
-                </h2>
-
+                <span className="eyebrow">LET'S CONNECT</span>
+                <h2>Your next tech purchase starts here.</h2>
                 <p>
-                  Tell us what you need. We're just a message away.
+                  Have a product in mind or need help with an enquiry?
+                  Reach out to UIOconnect Tech Solutions.
                 </p>
 
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="button primary-button"
-                >
-                  <MessageCircle size={18} />
-                  Start a WhatsApp chat
-                  <ArrowUpRight size={17} />
-                </a>
-              </div>
-
-              <div className="contact-art">
-                <div className="contact-ring"></div>
-                <div className="contact-core">
-                  <Zap size={55} />
-                </div>
-                <span>UIO / CONNECT</span>
-              </div>
-            </div>
-
-            <div className="contact-details">
-              <div className="contact-item">
-                <Phone size={22} />
-                <div>
-                  <small>CALL OR WHATSAPP</small>
-                  <a href="tel:+2348098630784">
-                    +234 809 863 0784
-                  </a>
-                </div>
-              </div>
-
-              <div className="contact-item">
-                <Instagram size={22} />
-                <div>
-                  <small>FOLLOW & MESSAGE</small>
+                <div className="contact-actions">
                   <a
-                    href={instagram}
+                    href={whatsappLink("Hello UIOconnect, I would like to make an enquiry.")}
+                    className="button button-primary"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    @uioconnect_stores
+                    <MessageCircle size={18} /> Chat on WhatsApp
+                  </a>
+
+                  <a
+                    href={INSTAGRAM}
+                    className="button button-dark-outline"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Instagram size={18} /> Instagram
                   </a>
                 </div>
               </div>
 
-              <div className="contact-item">
-                <MapPin size={22} />
-                <div>
-                  <small>COME VISIT</small>
-                  <a
-                    href="https://www.google.com/maps/search/?api=1&query=41+Ayodele+Okeowo+Street+Soluyi+Gbagada+Lagos"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    41 Ayodele Okeowo Street,
-                    <br />
-                    Soluyi, Gbagada, Lagos
-                  </a>
+              <div className="contact-details">
+                <div className="contact-detail">
+                  <div className="contact-detail-icon">
+                    <MapPin size={21} />
+                  </div>
+                  <div>
+                    <span>VISIT OUR LOCATION</span>
+                    <p>41 Ayodele Okeowo Street, Soluyi, Gbagada, Lagos.</p>
+                  </div>
+                </div>
+
+                <div className="contact-detail">
+                  <div className="contact-detail-icon">
+                    <Phone size={21} />
+                  </div>
+                  <div>
+                    <span>CALL / WHATSAPP</span>
+                    <a href="tel:+2348098630784">+234 809 863 0784</a>
+                  </div>
+                </div>
+
+                <div className="contact-detail">
+                  <div className="contact-detail-icon">
+                    <Instagram size={21} />
+                  </div>
+                  <div>
+                    <span>FOLLOW US</span>
+                    <a href={INSTAGRAM} target="_blank" rel="noreferrer">
+                      @uioconnect_stores
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="map-container">
+            <div className="map-wrap">
               <iframe
-                title="UIOconnect location"
+                title="UIOconnect Tech Solutions location"
                 src="https://www.google.com/maps?q=41%20Ayodele%20Okeowo%20Street%2C%20Soluyi%2C%20Gbagada%2C%20Lagos&output=embed"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-              ></iframe>
+                allowFullScreen
+              />
             </div>
           </div>
         </section>
       </main>
 
       {/* FOOTER */}
-      <footer className="footer">
-        <div className="container footer-top">
-          <a href="#home" className="logo">
-            <span className="logo-icon">U</span>
-            <span>
-              UIO<span className="blue">connect</span>
-              <small>TECH SOLUTIONS</small>
-            </span>
-          </a>
-
-          <p>
-            Technology, made simpler.
-            <br />
-            Your tech. Connected. Sorted.
-          </p>
-
-          <div className="footer-socials">
-            <a href={whatsapp} target="_blank" rel="noreferrer">
-              <MessageCircle size={17} /> WhatsApp
+      <footer className="site-footer">
+        <div className="container">
+          <div className="footer-main">
+            <a href="#home" className="brand footer-brand">
+              <span className="brand-mark">U</span>
+              <span>
+                <strong>UIOconnect</strong>
+                <small>TECH SOLUTIONS</small>
+              </span>
             </a>
-            <a href={instagram} target="_blank" rel="noreferrer">
-              <Instagram size={17} /> Instagram
-            </a>
+
+            <p>
+              Connecting you to the technology you need, one device at a time.
+            </p>
+
+            <div className="footer-socials">
+              <a href={INSTAGRAM} target="_blank" rel="noreferrer" aria-label="Instagram">
+                <Instagram size={19} />
+              </a>
+              <a
+                href={whatsappLink("Hello UIOconnect.")}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="WhatsApp"
+              >
+                <MessageCircle size={19} />
+              </a>
+            </div>
           </div>
-        </div>
 
-        <div className="container footer-bottom">
-          <span>
-            © {new Date().getFullYear()} UIOconnect Tech Solutions.
-            All rights reserved.
-          </span>
-          <a href="#home">Back to top ↑</a>
+          <div className="footer-bottom">
+            <span>© {new Date().getFullYear()} UIOconnect Tech Solutions. All rights reserved.</span>
+            <div>
+              <a href="#home">Back to top ↑</a>
+            </div>
+          </div>
         </div>
       </footer>
 
+      {/* FLOATING WHATSAPP */}
       <a
-        href={whatsapp}
         className="floating-whatsapp"
+        href={whatsappLink("Hello UIOconnect, I would like to make an enquiry.")}
         target="_blank"
         rel="noreferrer"
-        aria-label="Chat on WhatsApp"
+        aria-label="Chat with UIOconnect on WhatsApp"
       >
-        <MessageCircle size={24} />
+        <MessageCircle size={25} />
+        <span>Chat with us</span>
       </a>
     </>
   );
